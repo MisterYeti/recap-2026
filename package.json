@@ -1,0 +1,13 @@
+{
+  "name": "recap-2026",
+  "private": true,
+  "type": "module",
+  "description": "Notre 2026 — récap façon story, données chiffrées (AES-GCM) côté client.",
+  "scripts": {
+    "test": "node --test tests/",
+    "data": "node tools/build-data.mjs",
+    "encrypt": "node tools/encrypt.mjs",
+    "icons": "node scripts/build-icons.mjs",
+    "serve": "python3 -m http.server 8083"
+  }
+}
