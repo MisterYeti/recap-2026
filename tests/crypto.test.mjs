@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { encryptJson, decryptJson, normalizePass } from '../js/core/crypto.js';
 
 test('aller-retour chiffrement / déchiffrement', async () => {
-  const box = await encryptJson({ hello: 'Nini', n: 21430 }, 'Tea Time', 1000);
-  assert.deepEqual(await decryptJson(box, 'tea time'), { hello: 'Nini', n: 21430 });
+  const box = await encryptJson({ hello: 'world', n: 21430 }, 'Tea Time', 1000);
+  assert.deepEqual(await decryptJson(box, 'tea time'), { hello: 'world', n: 21430 });
   assert.ok(!JSON.stringify(box).includes('Nini'));
 });
 

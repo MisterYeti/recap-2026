@@ -2,7 +2,7 @@
  * Service worker — hors ligne, versions atomiques. data/ (le chiffré) n’est pas précaché : toujours frais.
  * Incrémenter VERSION à chaque déploiement. tests/sw.test.mjs vérifie ASSETS.
  */
-const VERSION = 'recap-v2';
+const VERSION = 'recap-v3';
 
 const ASSETS = [
   './',

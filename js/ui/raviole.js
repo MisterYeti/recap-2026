@@ -1,6 +1,6 @@
 /**
  * Raviole 🥟 — la mascotte de Nous, en SVG pur (chaîne, sans DOM).
- * Même style « sticker » que Vera : contour brun chocolat, joues roses.
+ * Style « sticker » : contour brun chocolat, joues roses.
  */
 const LINE = '#3B2418';
 const DOUGH = '#F8E9CC';
