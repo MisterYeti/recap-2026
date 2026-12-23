@@ -1,25 +1,72 @@
 /**
- * Lecteur « story » : barres de progression, tap gauche/droite, appui long = pause,
- * avance auto (sauf slides `duration: 0`), compteurs animés, petits effets.
+ * Lecteur « story » : barres de progression, tap gauche/droite, bouton pause en haut à droite,
+ * appui long = pause temporaire, avance auto (sauf slides `duration: 0`), compteurs animés, effets.
+ *
+ * Un seul minuteur, mis en pause dès qu'au moins une « raison » est active
+ * (bouton, appui long, onglet masqué). La pause du bouton survit aux changements de slide.
  */
 const DEFAULT_DURATION = 7000;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4l13 8-13 8z"/></svg>';
 
 export function playStory(root, slides) {
   root.innerHTML = `
     <div class="progress">${slides.map(() => '<span><i></i></span>').join('')}</div>
     <div class="stage"></div>
     <button class="nav nav-prev" type="button" aria-label="Précédent"></button>
-    <button class="nav nav-next" type="button" aria-label="Suivant"></button>`;
+    <button class="nav nav-next" type="button" aria-label="Suivant"></button>
+    <span class="paused-badge">Pause</span>
+    <button class="pause" type="button" aria-label="Pause">${ICON_PAUSE}</button>`;
   const stage = root.querySelector('.stage');
   const bars = [...root.querySelectorAll('.progress i')];
+  const pauseBtn = root.querySelector('.pause');
+
+  const holds = new Set(); // 'button' | 'press' | 'hidden'
   let index = 0;
-  let timer = null;
+  let duration = 0;
+  let elapsed = 0;
   let startedAt = 0;
-  let remaining = 0;
-  let paused = false;
+  let timer = null;
+
+  const bar = () => bars[index];
+  const setBar = (ratio, ms = 0) => {
+    bar().style.transition = ms ? `width ${ms}ms linear` : 'none';
+    bar().style.width = `${ratio * 100}%`;
+  };
+
+  function run() {
+    if (!duration) return setBar(1);
+    if (holds.size) return setBar(elapsed / duration);
+    const left = duration - elapsed;
+    startedAt = performance.now();
+    setBar(elapsed / duration);
+    requestAnimationFrame(() => setBar(1, left));
+    timer = setTimeout(() => go(index + 1), left);
+  }
+
+  function halt() {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = null;
+    elapsed = Math.min(duration, elapsed + performance.now() - startedAt);
+    setBar(elapsed / duration);
+  }
+
+  function hold(reason, on) {
+    const wasRunning = !holds.size;
+    on ? holds.add(reason) : holds.delete(reason);
+    if (on && wasRunning) halt();
+    if (!on && !holds.size && !timer) run();
+    const paused = holds.has('button');
+    root.classList.toggle('is-paused', paused);
+    pauseBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+    pauseBtn.setAttribute('aria-label', paused ? 'Lecture' : 'Pause');
+  }
 
   function go(i) {
+    clearTimeout(timer);
+    timer = null;
     index = Math.max(0, Math.min(slides.length - 1, i));
     const s = slides[index];
     root.dataset.theme = s.theme;
@@ -28,56 +75,28 @@ export function playStory(root, slides) {
     bars.forEach((b, k) => { b.style.transition = 'none'; b.style.width = k < index ? '100%' : '0%'; });
     animateCounts(stage);
     effects(stage, s);
-    schedule(s.duration ?? DEFAULT_DURATION);
+    duration = s.duration ?? DEFAULT_DURATION;
+    elapsed = 0;
+    run();
   }
 
-  function schedule(ms) {
-    clearTimeout(timer);
-    const bar = bars[index];
-    if (!ms) { bar.style.width = '100%'; return; }
-    remaining = ms;
-    startedAt = performance.now();
-    requestAnimationFrame(() => { bar.style.transition = `width ${ms}ms linear`; bar.style.width = '100%'; });
-    timer = setTimeout(() => go(index + 1), ms);
-  }
-
-  function pause() {
-    if (paused || !(slides[index].duration ?? DEFAULT_DURATION)) return;
-    paused = true;
-    clearTimeout(timer);
-    remaining -= performance.now() - startedAt;
-    const bar = bars[index];
-    bar.style.width = getComputedStyle(bar).width;
-    bar.style.transition = 'none';
-  }
-
-  function resume() {
-    if (!paused) return;
-    paused = false;
-    const bar = bars[index];
-    startedAt = performance.now();
-    requestAnimationFrame(() => { bar.style.transition = `width ${remaining}ms linear`; bar.style.width = '100%'; });
-    timer = setTimeout(() => go(index + 1), remaining);
-  }
+  pauseBtn.addEventListener('click', (e) => { e.stopPropagation(); hold('button', !holds.has('button')); });
 
   let pressTimer;
-  let longPress = false;
+  let pressed = false;
   const bindNav = (el, step) => {
-    el.addEventListener('pointerdown', () => { longPress = false; pressTimer = setTimeout(() => { longPress = true; pause(); }, 220); });
-    el.addEventListener('pointerup', () => {
-      clearTimeout(pressTimer);
-      if (longPress) resume();
-      else go(index + step);
-    });
-    el.addEventListener('pointerleave', () => { clearTimeout(pressTimer); if (longPress) resume(); });
+    el.addEventListener('pointerdown', () => { pressed = false; pressTimer = setTimeout(() => { pressed = true; hold('press', true); }, 220); });
+    el.addEventListener('pointerup', () => { clearTimeout(pressTimer); pressed ? hold('press', false) : go(index + step); });
+    el.addEventListener('pointerleave', () => { clearTimeout(pressTimer); if (pressed) hold('press', false); });
   };
   bindNav(root.querySelector('.nav-prev'), -1);
   bindNav(root.querySelector('.nav-next'), +1);
   addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === ' ') go(index + 1);
+    if (e.key === 'ArrowRight') go(index + 1);
     if (e.key === 'ArrowLeft') go(index - 1);
+    if (e.key === ' ') { e.preventDefault(); hold('button', !holds.has('button')); }
   });
-  document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
+  document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
 
   go(0);
 }

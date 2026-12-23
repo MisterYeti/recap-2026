@@ -11,8 +11,8 @@ const form = document.getElementById('lockForm');
 const error = document.getElementById('lockError');
 
 document.getElementById('lockMascots').innerHTML =
-  `<div class="sticker">${ravioleSvg({ face: 'sleepy', mouth: 'o' })}</div>` +
-  `<div class="sticker">${dogSvg({ eyes: 'squeeze', mouth: 'smile', ears: 20, blush: true }, { skin: 'vera', label: 'Vera' })}</div>`;
+  `<div class="sticker">${ravioleSvg({ face: 'happy', mouth: 'open', heart: true })}</div>` +
+  `<div class="sticker">${dogSvg({ eyes: 'happy', mouth: 'grin', ears: 30, blush: true }, { skin: 'vera', label: '' })}</div>`;
 
 function start(data) {
   lock.hidden = true;
@@ -41,7 +41,7 @@ form.addEventListener('submit', async (e) => {
   try {
     await unlock(pass);
   } catch (err) {
-    error.textContent = err.message === 'wrong-pass' ? 'Hmm… ce n’est pas ça. Essaie encore 🥟' : 'Le récap n’est pas encore prêt.';
+    error.textContent = err.message === 'wrong-pass' ? 'Nope… try again 🥟' : 'Not ready yet… come back soon 💘';
     form.classList.remove('is-busy');
     form.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }], { duration: 300 });
   }

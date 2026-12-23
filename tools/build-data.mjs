@@ -28,7 +28,7 @@ const YEAR = 2026;
 const msgs = [];
 const waText = execFileSync('unzip', ['-p', join(BASE, WA_ZIP), '_chat.txt'], { maxBuffer: 64 * 1024 * 1024 }).toString('utf8');
 const WA_LINE = /^\[(\d\d)\/(\d\d)\/(\d{4}) (\d\d):(\d\d):(\d\d)\] ([^:]+): (.*)$/;
-for (const raw of waText.split('\n')) {
+for (const raw of waText.split(/\r?\n/)) {
   const line = raw.replace(/‎/g, '');
   const m = line.match(WA_LINE);
   if (m) {
@@ -49,7 +49,7 @@ for (const f of readdirSync(join(IG_DIR, IG_CONV)).filter((f) => /^message_\d+\.
     msgs.push({
       t: new Date(m.timestamp_ms), src: 'IG', who: fix(m.sender_name) === CFG.herSender.ig ? 'her' : 'him',
       txt: fix(m.content), kind: m.share ? 'reel' : (m.photos || m.videos || m.audio_files || m.gifs) ? 'media' : 'text',
-      owner: m.share ? fix(m.share.original_content_owner) : '', reacts: (m.reactions ?? []).map((r) => fix(r.reaction)),
+      owner: m.share ? fix(m.share.original_content_owner) : '', cap: m.share ? fix(m.share.share_text) : '', reacts: (m.reactions ?? []).map((r) => fix(r.reaction)),
     });
   }
 }
@@ -83,6 +83,23 @@ const topEmojis = [...emojiCount].sort((a, b) => b[1] - a[1]).slice(0, 5);
 const reels = all.filter((m) => m.kind === 'reel');
 const owners = new Map();
 reels.forEach((r) => r.owner && owners.set(r.owner, (owners.get(r.owner) ?? 0) + 1));
+
+// Catégories de reels (mots-clés dans config.local.json) : légende + réaction + réponse de l'autre dans les 10 min.
+// Un reel peut compter dans plusieurs catégories.
+const reelCats = (CFG.reelCategories ?? []).map((c) => ({ ...c, re: rx(c.regex, 'iu'), n: 0 }));
+const igAll = msgs.filter((m) => m.src === 'IG');
+igAll.forEach((m, i) => {
+  if (m.kind !== 'reel' || m.t.getFullYear() !== YEAR) return;
+  let context = `${m.cap} ${m.txt} ${m.reacts.join(' ')}`;
+  for (const next of igAll.slice(i + 1, i + 6)) {
+    if (next.t - m.t > 10 * 60 * 1000) break;
+    if (next.who !== m.who && next.kind !== 'reel') context += ` ${next.txt}`;
+  }
+  reelCats.forEach((c) => c.re.test(context) && c.n++);
+});
+const reelsByDay = new Map();
+reels.forEach((r) => reelsByDay.set(key(r.t), (reelsByDay.get(key(r.t)) ?? 0) + 1));
+const [reelRecordDay, reelRecordCount] = [...reelsByDay].sort((a, b) => b[1] - a[1])[0] ?? [];
 
 const EN = /\b(baby|babe|love|you|the|so|cute|cheeky|yes|please|good|night|morning|miss|can|my|girl|boy|sweet|tea|what|really|definitely|always)\b/i;
 const franglais = Math.round((texts.filter((m) => EN.test(m.txt)).length / texts.length) * 100);
@@ -132,12 +149,20 @@ const data = {
     tea: CFG.teaRegex ? count(rx(CFG.teaRegex)) : 0,
     dance: CFG.danceRegex ? count(rx(CFG.danceRegex)) : 0,
     songs: count(/open\.spotify\.com\/track/g),
+    peach: count(/🍑/gu),
+    cheeky: CFG.cheekyRegex ? count(rx(CFG.cheekyRegex)) : 0,
   },
   byMonth,
   peakHour,
   busiestDay: { date: busiestDay, count: busiestCount },
   topEmojis,
   topReelAccounts: [...owners].sort((a, b) => b[1] - a[1]).slice(0, 5),
+  reelStats: {
+    creators: owners.size,
+    hours: Math.round((reels.length * 25) / 3600),
+    record: reelRecordDay && { date: reelRecordDay, count: reelRecordCount },
+    categories: reelCats.filter((c) => c.n > 0).sort((a, b) => b.n - a.n).map((c) => ({ label: c.label, emoji: c.emoji, count: c.n })),
+  },
   franglais,
   nicknames,
   together: CFG.together,
@@ -146,7 +171,7 @@ const data = {
   candidates,
 };
 // Les champs choisis à la main sont conservés d'un recalcul à l'autre.
-const CURATED = ['featured', 'quote', 'letter', 'rome', 'copy', 'photos', 'together'];
+const CURATED = ['start', 'featured', 'quote', 'letter', 'rome', 'copy', 'photos', 'together'];
 if (existsSync(OUT)) {
   const prev = JSON.parse(readFileSync(OUT, 'utf8'));
   for (const k of CURATED) if (prev[k] != null) data[k] = prev[k];

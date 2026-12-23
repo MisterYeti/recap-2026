@@ -1,4 +1,4 @@
-/** Icônes « Notre 2026 » : la Raviole amoureuse sur fond chocolat. npm run icons */
+/** Icônes « Our 2026 » : la Raviole happy sur fond chocolat. npm run icons */
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,7 +14,7 @@ const svg = (pad) => {
   <filter id="st" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="4" result="g"/><feFlood flood-color="#fff"/><feComposite in2="g" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
   <rect width="${S}" height="${S}" fill="url(#bg)"/>
   <text x="${S / 2}" y="${S * 0.9}" text-anchor="middle" font-family="Baskerville, Georgia, serif" font-style="italic" font-weight="700" font-size="${S * 0.16}" fill="#eaa1b0">2026</text>
-  <g transform="translate(${S * pad} ${S * pad - S * 0.06}) scale(${scale * 0.92})" filter="url(#st)">${ravioleMarkup({ face: 'love', heart: true })}</g>
+  <g transform="translate(${S * pad} ${S * pad - S * 0.06}) scale(${scale * 0.92})" filter="url(#st)">${ravioleMarkup({ face: 'happy', mouth: 'open', heart: true })}</g>
 </svg>`;
 };
 for (const [name, pad, pngs] of [['icon.svg', 0.12, [['icon-192.png', 192], ['icon-512.png', 512], ['apple-touch-icon.png', 180]]], ['icon-maskable.svg', 0.22, [['icon-maskable-512.png', 512]]]]) {
