@@ -54,6 +54,24 @@ for (const f of readdirSync(join(IG_DIR, IG_CONV)).filter((f) => /^message_\d+\.
   }
 }
 msgs.sort((a, b) => a.t - b.t);
+
+// Contenu uniquement : on retire les lignes générées par Instagram (« Liked a message »,
+// mise à jour d'un message) et les doublons d'export d'un message modifié.
+const AUTO = /^(Liked a message|A aimé un message|.* a aimé un message)$/i;
+const stripEdit = (t) => t.replace(/\s*\((edited|modifié)\)\s*$/i, '');
+const deduped = [];
+for (const m of msgs) {
+  if (m.src === 'IG' && AUTO.test(m.txt.trim())) continue;
+  const prev = deduped.at(-1);
+  if (prev && prev.who === m.who && m.kind === 'text' && prev.kind === 'text' && m.t - prev.t < 120000
+      && stripEdit(prev.txt) === stripEdit(m.txt)) {
+    deduped[deduped.length - 1] = { ...m, txt: stripEdit(m.txt) }; // on garde la version finale
+    continue;
+  }
+  deduped.push(m);
+}
+msgs.length = 0;
+msgs.push(...deduped);
 const all = msgs.filter((m) => m.kind !== 'system' && m.t.getFullYear() === YEAR);
 const texts = all.filter((m) => m.kind === 'text' && m.txt && !/^(Liked a message|.* a envoyé une pièce jointe\.?|Vous avez envoyé une pièce jointe\.?)$/.test(m.txt));
 
