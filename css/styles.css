@@ -265,3 +265,26 @@ html, body { margin: 0; height: 100%; background: var(--cocoa); color: var(--cre
   .more-quotes li { font-size: 16px; }
   .letter { font-size: 18px; }
 }
+
+/* ---------- v5 ---------- */
+.theme-fir { background: radial-gradient(120% 80% at 50% 0%, #3f7a5c, #24503b 55%, #142f23); color: #f4efe1; }
+.theme-fir .letter { background: rgb(255 255 255 / .1); }
+.letter p { margin: 0 0 .7em; } .letter p:last-child { margin-bottom: 0; }
+.letter { font-size: 18px; }
+
+.love-photo { width: 46%; max-width: 200px; margin: 18px 0 0; transform: rotate(-3deg); animation: drop .9s .4s cubic-bezier(.2, 1.2, .4, 1) both !important; }
+.love-photo .polaroid img { aspect-ratio: 4 / 5; }
+.love-text { font: italic 19px/1.35 var(--font-display); margin-top: 12px; }
+
+.cheeky-photo { width: 66%; }
+.cheeky-photo .pc-title { white-space: nowrap; font-size: 14px; }
+
+.act-extra { background: rgb(255 255 255 / .38) !important; }
+.act-extra::before { background: linear-gradient(90deg, rgb(255 255 255 / .55), rgb(255 255 255 / .2)) !important; }
+.infinity { font: italic 700 30px/1 var(--font-display) !important; }
+.act-lead { margin-top: 16px; }
+
+@media (max-width: 380px), (max-height: 700px) {
+  .love-photo { width: 36%; }
+  .letter { font-size: 16px; }
+}

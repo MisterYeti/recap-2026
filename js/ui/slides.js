@@ -30,6 +30,7 @@ const EMOJI_RUN = /[ \t]+((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\
 const glueText = (t) => t
   .replace(EMOJI_RUN, `${NB}$1`)
   .replace(/«\s*([^«»]{1,14}?)\s*»/g, (_, inner) => `«${NB}${inner.replace(/ /g, NB)}${NB}»`) // « un peu » d'un bloc
+  .replace(/“([^“”]{1,32})”/g, (_, inner) => `“${inner.replace(/ /g, NB)}”`) // courte citation “ ” d'un bloc
   .replace(/« /g, `«${NB}`).replace(/ »/g, `${NB}»`)
   .replace(/ ([?!:;])/g, `${NB}$1`)
   .replace(/ &amp; /g, `${NB}&amp;${NB}`)
@@ -92,7 +93,7 @@ export function buildSlides(d) {
       html: `<p class="kicker">This year, we sent each other</p>
         <p class="mega">${count(t.messages)}</p>
         <p class="lead">messages.</p>
-        <p class="aside">Soit ${n(t.words)} mots… à peu près <strong>${hp} tomes de Harry Potter</strong> 📚🧙‍♂️</p>`,
+        <p class="aside">Soit ${n(t.words)} mots… à peu près <strong>${hp} tomes d’Harry Potter</strong> 📚🧙‍♂️</p>`,
     },
     {
       theme: 'cream',
@@ -106,7 +107,7 @@ export function buildSlides(d) {
     },
     summer.length && {
       theme: 'sand',
-      html: `<p class="kicker">Our summer: some highlights</p>
+      html: `<p class="kicker">Our summer: the timeline</p>
         <div class="collage">${summer.map((p, i) => polaroid(p, i)).join('')}</div>`,
     },
     {
@@ -128,7 +129,7 @@ export function buildSlides(d) {
           <div class="hearts-extra">
             <p class="hearts-title">Et les cœurs ? <b>${count(d.hearts.total)}</b></p>
             <ul>${d.hearts.top.map(([e, k]) => `<li><span>${esc(emoji(e))}</span>${n(k)}</li>`).join('')}</ul>
-            ${d.hearts.gap > 0 ? `<p class="hearts-note">❤️ rate le top 5 d’${d.hearts.gap === 1 ? 'un seul emoji' : `${n(d.hearts.gap)} emojis`} 😭</p>` : ''}
+            ${d.hearts.gap > 0 ? `<p class="hearts-note">❤️ rate le top 5 d’${d.hearts.gap === 1 ? 'un seul emoji' : `${n(d.hearts.gap)} emojis`} 😛</p>` : ''}
           </div>` : ''}`,
     },
     {
@@ -144,11 +145,13 @@ export function buildSlides(d) {
       html: `<p class="kicker">How many « Je t’aime » ?</p>
         <p class="mega">${count(t.loveYous)}</p>
         <p class="lead">en deux langues.</p>
-        <p class="aside">${d.franglais} % de nos messages sont en franglais, <em>of course</em> 🇬🇧☕</p>`,
+        <p class="aside">${d.franglais} % de nos messages sont en franglais, <em>of course</em> 🇬🇧☕</p>
+        ${c.firstLove ? `<div class="love-photo">${photo(c.firstLove.photo) ? polaroid({ ...photo(c.firstLove.photo), caption: '', date: c.firstLove.date }) : ''}</div>
+          <p class="aside love-text">${esc(c.firstLove.text)}</p>` : ''}`,
     },
     c.cheeky && (hotReels || t.cheeky || t.smirk) && {
       theme: 'peach', fx: 'emoji-rain', fxEmoji: '🍑',
-      html: `<h2 class="display-sm">Le petit coin cheeky</h2>
+      html: `<h2 class="display-sm">Le coin cheeky</h2>
         <ul class="peach-list">
           ${hotReels ? `<li><b>${count(hotReels)}</b> reels un peu hot ❤️‍🔥</li>` : ''}
           ${t.cheeky ? `<li><b>${count(t.cheeky)}</b> fois « cheeky »</li>` : ''}
@@ -162,16 +165,16 @@ export function buildSlides(d) {
         <p class="kicker">The real star</p>
         <h2 class="display-sm">${esc(pet.name)}</h2>
         <p class="lead">citée ${count(t.vera)} fois</p>
-        ${pet.aside ? `<p class="aside">${esc(pet.aside)}</p>` : ''}
-        <div class="corner corner-dog">${dog({ eyes: 'star', mouth: 'grin', ears: 45 })}</div>`,
+        ${pet.aside ? `<p class="aside">${esc(pet.aside)}</p>` : ''}`,
     },
     d.activities?.length && {
       theme: 'gold',
       html: `<p class="kicker">What we love doing</p>
         <h2 class="display-sm">Nos activités</h2>
         <ul class="acts">${d.activities.map((a, i) => `
-          <li style="--w:${(a.count / actMax) * 100}%;--i:${i}"><span class="act-emoji">${esc(a.emoji)}</span><span class="act-label">${esc(a.label)}</span><b>${count(a.count)}</b></li>`).join('')}</ul>
-        <p class="aside">(en nombre de fois où on en parle)${c.activitiesLead ? ` · ${esc(c.activitiesLead)}` : ''}</p>`,
+          <li style="--w:${(a.count / actMax) * 100}%;--i:${i}"><span class="act-emoji">${esc(a.emoji)}</span><span class="act-label">${esc(a.label)}</span><b>${count(a.count)}</b></li>`).join('')}
+          ${c.activitiesExtra ? `<li class="act-extra" style="--w:100%;--i:${d.activities.length}"><span class="act-emoji">${esc(c.activitiesExtra.emoji)}</span><span class="act-label">${esc(c.activitiesExtra.label)}</span><b class="infinity">${esc(c.activitiesExtra.value)}</b></li>` : ''}</ul>
+        ${c.activitiesLead ? `<p class="lead act-lead">${esc(c.activitiesLead)}</p>` : ''}`,
     },
     {
       theme: 'night', fx: 'stars',
@@ -210,12 +213,12 @@ export function buildSlides(d) {
         </div>`,
     },
     {
-      theme: 'terracotta', duration: 0,
+      theme: 'fir', duration: 0,
       html: `<p class="kicker">And 2027 ?</p>
         ${tripDelta != null ? (tripDelta >= 0
           ? `<p class="mega">${count(tripDelta)}</p><p class="lead">${esc(c.trip ?? 'dodos avant le grand départ ✈️')}</p>`
           : `<p class="mega">${count(-tripDelta)}</p><p class="lead">${esc(c.tripPast ?? 'jours depuis le grand voyage ✈️')}</p>`) : ''}
-        <p class="letter">${esc(d.letter)}</p>
+        <div class="letter">${esc(d.letter).split(/\n{2,}/).map((para) => `<p>${para.replace(/\n/g, '<br>')}</p>`).join('')}</div>
         <p class="signature">${esc(d.names.him)} <span aria-hidden="true">♥</span></p>
         ${c.outro ? `<p class="outro">${esc(c.outro)}</p>` : ''}
         <button type="button" class="replay" data-replay>Replay ↺</button>`,
