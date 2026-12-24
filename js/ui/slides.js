@@ -20,6 +20,23 @@ const raviole = (cfg) => `<div class="sticker">${ravioleSvg(cfg)}</div>`;
 const nameOf = (d, who) => (who === 'her' ? d.names.her : d.names.him);
 /** Force le rendu emoji en couleur (❤ sans U+FE0F s'affiche sinon en glyphe texte noir). */
 const emoji = (e) => ([...e].length === 1 && e.codePointAt(0) < 0x2800 ? `${e}️` : e.replace(/❤(?!️)/gu, '❤️'));
+/**
+ * Typographie (appliquée au TEXTE uniquement, jamais aux balises) :
+ * espaces insécables pour qu'un emoji ne parte pas seul à la ligne sur iPhone,
+ * et règles françaises classiques (petits mots, « », ? ! : ;, &, nombres + unités).
+ */
+const NB = '\u00A0';
+const EMOJI_RUN = /[ \t]+((?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{FE0F}\u{200D}\u{1F3FB}-\u{1F3FF}])+)/gu;
+const glueText = (t) => t
+  .replace(EMOJI_RUN, `${NB}$1`)
+  .replace(/«\s*([^«»]{1,14}?)\s*»/g, (_, inner) => `«${NB}${inner.replace(/ /g, NB)}${NB}»`) // « un peu » d'un bloc
+  .replace(/« /g, `«${NB}`).replace(/ »/g, `${NB}»`)
+  .replace(/ ([?!:;])/g, `${NB}$1`)
+  .replace(/ &amp; /g, `${NB}&amp;${NB}`)
+  .replace(/(^|[\s(«])(\p{L}{1,2}|à|≈) /gu, `$1$2${NB}`) // petits mots collés au suivant
+  .replace(/(\d) (?=\p{L}{1,3}\b)/gu, `$1${NB}`) // 15 h, 3 tomes…
+  .replace(/\bof course\b/g, `of${NB}course`);
+export const glue = (html) => html.replace(/(^|>)([^<]+)(?=<|$)/g, (_, gt, text) => gt + glueText(text));
 const bubble = (d, l, i = 0) => `<blockquote class="bubble bubble-${l.who}" style="--i:${i}"><span class="bubble-who">${esc(nameOf(d, l.who))}</span>${esc(l.text)}</blockquote>`;
 
 /** Polaroïd : vraie photo ou illustration (`art`), légende, petite note, date. */
@@ -27,7 +44,7 @@ function polaroid(item, i = 0) {
   if (!item) return '';
   const media = item.src ? `<img src="${item.src}" alt="">` : `<div class="art art-${esc(item.art)}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>`;
   return `<figure class="polaroid" style="--i:${i}">${media}
-    <figcaption><span class="pc-title">${esc(item.caption)}</span>${item.date ? `<small>${esc(day(item.date))}</small>` : ''}</figcaption>
+    <figcaption><span class="pc-title">${esc(item.caption)}</span>${item.date ? `<span class="pc-date">${esc(day(item.date))}</span>` : ''}</figcaption>
     ${item.note ? `<p class="pc-note">${esc(item.note)}</p>` : ''}
   </figure>`;
 }
@@ -96,7 +113,7 @@ export function buildSlides(d) {
       theme: 'night',
       html: `<p class="kicker">Reels, reels, reels</p>
         <p class="mega">${count(t.reels)}</p>
-        <p class="lead">reels échangés · ≈ ${rs?.hours ?? Math.round((t.reels * 25) / 3600)} h de scroll à deux</p>
+        <p class="lead">reels échangés<br>≈ ${rs?.hours ?? Math.round((t.reels * 25) / 3600)} h de scroll à deux</p>
         ${rs?.categories?.length ? `<ul class="cats">${rs.categories.map((k, i) => `
           <li style="--w:${(k.count / catMax) * 100}%;--i:${i}"><span class="cat-emoji">${esc(emoji(k.emoji))}</span><b>${n(k.count)}</b></li>`).join('')}</ul>` : ''}
         ${rs?.record ? `<p class="aside">Record : <strong>${n(rs.record.count)} reels</strong> le ${esc(day(rs.record.date))}.</p>` : ''}`,
@@ -137,7 +154,7 @@ export function buildSlides(d) {
           ${t.cheeky ? `<li><b>${count(t.cheeky)}</b> fois « cheeky »</li>` : ''}
           ${t.smirk ? `<li><b>${count(t.smirk)}</b> 😏 envoyés</li>` : ''}
         </ul>
-        <p class="peach-footer" aria-hidden="true">😏 😈 🔥 🫦</p>`,
+        ${c.cheekyPhoto && photo(c.cheekyPhoto.photo) ? `<div class="cheeky-photo">${polaroid({ ...photo(c.cheekyPhoto.photo), ...c.cheekyPhoto })}</div>` : '<p class="peach-footer" aria-hidden="true">😏 😈 🔥 🫦</p>'}`,
     },
     pet.name && {
       theme: 'sage',
@@ -203,5 +220,5 @@ export function buildSlides(d) {
         ${c.outro ? `<p class="outro">${esc(c.outro)}</p>` : ''}
         <button type="button" class="replay" data-replay>Replay ↺</button>`,
     },
-  ].filter(Boolean);
+  ].filter(Boolean).map((slide) => ({ ...slide, html: glue(slide.html) }));
 }

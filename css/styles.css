@@ -236,3 +236,32 @@ html, body { margin: 0; height: 100%; background: var(--cocoa); color: var(--cre
 .lock-form button { display: inline-flex; align-items: center; gap: 6px; }
 .btn-raviole { width: 30px; height: 30px; display: inline-block; }
 .btn-raviole svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- v4 : typo iPhone, légendes, photo cheeky ---------- */
+.kicker, .lead, .display-sm, .quote, .hearts-note, .pc-note { text-wrap: balance; }
+.aside, .letter, .more-quotes li, .bubble { text-wrap: pretty; }
+
+.polaroid figcaption { display: grid; gap: 1px; margin-top: 6px; }
+.pc-title { font: italic 700 15px/1.15 var(--font-display); color: var(--cocoa); }
+.pc-date { font: 700 9.5px/1 var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--cocoa); opacity: .55; }
+.pc-note { margin: 5px 0 0; padding-top: 5px; border-top: 1px dashed rgb(59 36 24 / .18); font: italic 12px/1.3 var(--font-display); color: var(--cocoa); opacity: .85; }
+.collage .polaroid figcaption { margin-top: 5px; }
+.us .pc-title { font-size: 18px; } .us .pc-date { font-size: 11px; }
+
+.cheeky-photo { width: 62%; max-width: 260px; align-self: center; margin-top: 18px; transform: rotate(3deg); animation: drop .9s .5s cubic-bezier(.2, 1.2, .4, 1) both !important; }
+.cheeky-photo .polaroid img { aspect-ratio: 1; }
+.peach-list { margin-top: 12px; gap: 9px; }
+.peach-list li { padding: 10px 14px; }
+
+/* petits écrans (iPhone SE / mini) */
+@media (max-width: 380px), (max-height: 700px) {
+  .mega { font-size: clamp(60px, 21vw, 96px); }
+  .lead { font-size: 22px; }
+  .aside { font-size: 15px; }
+  .bars-summer { height: 30vh; }
+  .collage { gap: 10px 8px; }
+  .pc-note { font-size: 11px; }
+  .cheeky-photo { width: 52%; }
+  .more-quotes li { font-size: 16px; }
+  .letter { font-size: 18px; }
+}
