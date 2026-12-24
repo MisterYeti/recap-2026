@@ -19,7 +19,7 @@ const dog = (cfg) => `<div class="sticker">${dogSvg({ ears: 30, blush: true, ...
 const raviole = (cfg) => `<div class="sticker">${ravioleSvg(cfg)}</div>`;
 const nameOf = (d, who) => (who === 'her' ? d.names.her : d.names.him);
 /** Force le rendu emoji en couleur (❤ sans U+FE0F s'affiche sinon en glyphe texte noir). */
-const emoji = (e) => ([...e].length === 1 && e.codePointAt(0) < 0x2800 ? `${e}️` : e);
+const emoji = (e) => ([...e].length === 1 && e.codePointAt(0) < 0x2800 ? `${e}️` : e.replace(/❤(?!️)/gu, '❤️'));
 const bubble = (d, l, i = 0) => `<blockquote class="bubble bubble-${l.who}" style="--i:${i}"><span class="bubble-who">${esc(nameOf(d, l.who))}</span>${esc(l.text)}</blockquote>`;
 
 /** Polaroïd : vraie photo, ou illustration en attendant une photo (`art`). */
@@ -100,7 +100,13 @@ export function buildSlides(d) {
       html: `<p class="kicker">Emoji of the year</p>
         <p class="emoji-hero">${esc(emoji(topEmoji[0]))}</p>
         <p class="lead">${count(topEmoji[1])} fois</p>
-        <ol class="podium">${podium.map(([e, k], i) => `<li><span>${esc(emoji(e))}</span><small>#${i + 2} · ${n(k)}</small></li>`).join('')}</ol>`,
+        <ol class="podium">${podium.map(([e, k], i) => `<li><span>${esc(emoji(e))}</span><small>#${i + 2} · ${n(k)}</small></li>`).join('')}</ol>
+        ${d.hearts?.total && !d.topEmojis.some(([e]) => e === '❤') ? `
+          <div class="hearts-extra">
+            <p class="hearts-title">Et les cœurs ? <b>${count(d.hearts.total)}</b></p>
+            <ul>${d.hearts.top.map(([e, k]) => `<li><span>${esc(emoji(e))}</span>${n(k)}</li>`).join('')}</ul>
+            ${d.hearts.gap > 0 ? `<p class="hearts-note">❤️ rate le top 5 d’${d.hearts.gap === 1 ? 'un seul emoji' : `${n(d.hearts.gap)} emojis`} 😭</p>` : ''}
+          </div>` : ''}`,
     },
     {
       theme: 'cream',

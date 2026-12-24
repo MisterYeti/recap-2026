@@ -196,3 +196,12 @@ html, body { margin: 0; height: 100%; background: var(--cocoa); color: var(--cre
 .story.is-paused .progress i { opacity: .75; }
 .paused-badge { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 30px); right: 60px; font: 700 12px var(--font-ui); color: #fff; background: rgb(0 0 0 / .25); padding: 4px 10px; border-radius: 999px; opacity: 0; transition: opacity .2s; }
 .story.is-paused .paused-badge { opacity: 1; }
+
+/* Encart « Et les cœurs ? » sous le podium des emojis */
+.hearts-extra { margin-top: 18px; background: rgb(255 255 255 / .55); border-radius: 20px; padding: 14px 16px; animation: rise .7s .5s both; }
+.hearts-title { margin: 0 0 8px; font-weight: 800; display: flex; justify-content: space-between; align-items: baseline; }
+.hearts-title b { font: italic 700 28px var(--font-display); color: var(--rose-deep); }
+.hearts-extra ul { list-style: none; padding: 0; margin: 0; display: flex; gap: 8px; flex-wrap: wrap; }
+.hearts-extra li { background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; }
+.hearts-extra li span { font-size: 20px; }
+.hearts-note { margin: 10px 0 0; font-size: 14px; font-style: italic; opacity: .85; }

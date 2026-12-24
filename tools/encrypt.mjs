@@ -13,7 +13,7 @@ import { encryptJson } from '../js/core/crypto.js';
 
 const SRC = new URL('../data/recap.local.json', import.meta.url);
 const DST = new URL('../data/recap.enc.json', import.meta.url);
-const PUBLIC_FIELDS = ['names', 'start', 'totals', 'byMonth', 'peakHour', 'busiestDay', 'topEmojis', 'topReelAccounts', 'reelStats', 'franglais', 'nicknames', 'together', 'featured', 'quote', 'letter', 'rome', 'copy', 'photos'];
+const PUBLIC_FIELDS = ['names', 'start', 'totals', 'byMonth', 'peakHour', 'busiestDay', 'topEmojis', 'hearts', 'topReelAccounts', 'reelStats', 'franglais', 'nicknames', 'together', 'featured', 'quote', 'letter', 'rome', 'copy', 'photos'];
 
 const data = JSON.parse(readFileSync(SRC, 'utf8'));
 const payload = Object.fromEntries(PUBLIC_FIELDS.filter((k) => k in data).map((k) => [k, data[k]]));

@@ -78,7 +78,17 @@ const [busiestDay, busiestCount] = [...byDay].sort((a, b) => b[1] - a[1])[0];
 const EMOJI = /\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/gu;
 const emojiCount = new Map();
 texts.forEach((m) => (m.txt.match(EMOJI) ?? []).forEach((e) => emojiCount.set(e.replace(/️/g, ''), (emojiCount.get(e.replace(/️/g, '')) ?? 0) + 1)));
-const topEmojis = [...emojiCount].sort((a, b) => b[1] - a[1]).slice(0, 5);
+const ranked = [...emojiCount].sort((a, b) => b[1] - a[1]);
+const topEmojis = ranked.slice(0, 5);
+// Les cœurs (contenu des messages uniquement : ni réactions, ni nom de contact).
+const HEART = /^(?:❤|💘|💕|💖|💗|💓|💞|💝|🤎|🧡|💛|💚|💙|💜|🖤|🤍|♥)(?:‍.*)?$/u;
+const heartList = ranked.filter(([e, k]) => HEART.test(e) && k >= 5);
+const hearts = {
+  total: heartList.reduce((sum, [, k]) => sum + k, 0),
+  top: heartList.slice(0, 5),
+  rank: ranked.findIndex(([e]) => e === '❤') + 1,
+  gap: (() => { const i = ranked.findIndex(([e]) => e === '❤'); return i > 4 ? ranked[4][1] - ranked[i][1] : 0; })(),
+};
 
 const reels = all.filter((m) => m.kind === 'reel');
 const owners = new Map();
@@ -156,6 +166,7 @@ const data = {
   peakHour,
   busiestDay: { date: busiestDay, count: busiestCount },
   topEmojis,
+  hearts,
   topReelAccounts: [...owners].sort((a, b) => b[1] - a[1]).slice(0, 5),
   reelStats: {
     creators: owners.size,
