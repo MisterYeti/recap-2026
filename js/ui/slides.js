@@ -3,8 +3,8 @@
  * Ton « story » : on célèbre, on ne compare jamais. Un peu d'anglais, un peu de 🍑.
  *
  * Vie privée : le code est public, donc aucun texte personnel ici. Tout ce qui est
- * propre à nous (prénoms, animal, voyage, citations, photos) vient de `d` (déchiffré),
- * notamment `d.copy`. Les valeurs par défaut sont volontairement neutres.
+ * propre à nous (prénoms, animal, voyage, citations, photos, légendes) vient de `d`
+ * (déchiffré), notamment `d.copy`. Les valeurs par défaut sont volontairement neutres.
  */
 import { ravioleSvg } from './raviole.js';
 import { dogSvg } from './stickers.js';
@@ -22,12 +22,13 @@ const nameOf = (d, who) => (who === 'her' ? d.names.her : d.names.him);
 const emoji = (e) => ([...e].length === 1 && e.codePointAt(0) < 0x2800 ? `${e}️` : e.replace(/❤(?!️)/gu, '❤️'));
 const bubble = (d, l, i = 0) => `<blockquote class="bubble bubble-${l.who}" style="--i:${i}"><span class="bubble-who">${esc(nameOf(d, l.who))}</span>${esc(l.text)}</blockquote>`;
 
-/** Polaroïd : vraie photo, ou illustration en attendant une photo (`art`). */
+/** Polaroïd : vraie photo ou illustration (`art`), légende, petite note, date. */
 function polaroid(item, i = 0) {
   if (!item) return '';
   const media = item.src ? `<img src="${item.src}" alt="">` : `<div class="art art-${esc(item.art)}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>`;
   return `<figure class="polaroid" style="--i:${i}">${media}
-    <figcaption>${esc(item.caption)}${item.date ? `<small>${esc(day(item.date))}</small>` : ''}</figcaption>
+    <figcaption><span class="pc-title">${esc(item.caption)}</span>${item.date ? `<small>${esc(day(item.date))}</small>` : ''}</figcaption>
+    ${item.note ? `<p class="pc-note">${esc(item.note)}</p>` : ''}
   </figure>`;
 }
 
@@ -39,13 +40,18 @@ export function buildSlides(d) {
   const summerMax = Math.max(...summerMonths.map((m) => d.byMonth[m]));
   const hp = Math.max(1, Math.round(t.words / 77000));
   const [topEmoji, ...podium] = d.topEmojis;
-  const daysToTrip = d.rome ? Math.max(0, Math.round((new Date(`${d.rome}T12:00:00`) - new Date()) / 86400000)) : null;
-  const summer = (c.summer ?? []).map((s) => (s.photo ? photo(s.photo) : s)).filter(Boolean);
+  const tripDelta = d.rome ? Math.round((new Date(`${d.rome}T12:00:00`) - new Date()) / 86400000) : null;
+  // Une entrée de l'été peut pointer vers une photo et surcharger légende / note / date.
+  const summer = (c.summer ?? [])
+    .map((s) => (s.photo ? (photo(s.photo) ? { ...photo(s.photo), ...s } : null) : s))
+    .filter(Boolean)
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
   const us = photo(c.us);
   const pet = c.pet ?? {};
   const rs = d.reelStats;
   const catMax = Math.max(1, ...(rs?.categories ?? []).map((k) => k.count));
-  const cheekyReels = rs?.categories?.find((k) => k.emoji === '🍑')?.count;
+  const hotReels = rs?.categories?.find((k) => k.emoji === '🍑')?.count;
+  const actMax = Math.max(1, ...(d.activities ?? []).map((a) => a.count));
 
   return [
     {
@@ -53,12 +59,12 @@ export function buildSlides(d) {
       html: `<div class="duo">${raviole({ face: 'happy', mouth: 'open', heart: true })}${dog({ eyes: 'happy', mouth: 'grin' })}</div>
         <p class="kicker">${esc(d.names.her)} & ${esc(d.names.him)}</p>
         <h1 class="display">Our<br>2026</h1>
-        <p class="lead">A year of messages, reels, 🥟…<br>and way too many 🥹.</p>
+        <p class="lead">A year of messages, reels, 🥟…<br>and way too much love ❤️</p>
         <p class="tap-hint">Tap to start →</p>`,
     },
     d.start && {
       theme: 'cream',
-      html: `<p class="kicker">The day it all began</p>
+      html: `<p class="kicker">The day we officially got together</p>
         <h2 class="display-sm">${esc(day(d.start.date))}</h2>
         <p class="big-time">${esc(d.start.time)}</p>
         <div class="chat">${d.start.lines.map((l, i) => bubble(d, l, i)).join('')}</div>
@@ -69,7 +75,7 @@ export function buildSlides(d) {
       html: `<p class="kicker">This year, we sent each other</p>
         <p class="mega">${count(t.messages)}</p>
         <p class="lead">messages.</p>
-        <p class="aside">Soit ${n(t.words)} mots… à peu près <strong>${hp} tomes de Harry Potter</strong> 📚</p>`,
+        <p class="aside">Soit ${n(t.words)} mots… à peu près <strong>${hp} tomes de Harry Potter</strong> 📚🧙‍♂️</p>`,
     },
     {
       theme: 'cream',
@@ -78,12 +84,12 @@ export function buildSlides(d) {
           <div class="bar ${d.byMonth[m] === summerMax ? 'is-peak' : ''}" style="--h:${Math.max(6, (d.byMonth[m] / summerMax) * 100)}%;--n:${i}">
             <b>${n(d.byMonth[m])}</b><span>${MONTHS[m]}</span>
           </div>`).join('')}</div>
-        <p class="lead">Et puis l’été s’est emballé.</p>
-        <p class="aside">Record absolu le <strong>${esc(day(d.busiestDay.date))}</strong> : ${count(d.busiestDay.count)} messages en une seule journée. On avait des choses à se dire 😌</p>`,
+        <p class="lead">Et puis on s’est « un peu » rapprochés 😇</p>
+        <p class="aside">Record le <strong>${esc(day(d.busiestDay.date))}</strong> : ${count(d.busiestDay.count)} messages en une seule journée. Looks like we had things to say 😏</p>`,
     },
     summer.length && {
       theme: 'sand',
-      html: `<p class="kicker">Our summer</p>
+      html: `<p class="kicker">Our summer: some highlights</p>
         <div class="collage">${summer.map((p, i) => polaroid(p, i)).join('')}</div>`,
     },
     {
@@ -92,8 +98,8 @@ export function buildSlides(d) {
         <p class="mega">${count(t.reels)}</p>
         <p class="lead">reels échangés · ≈ ${rs?.hours ?? Math.round((t.reels * 25) / 3600)} h de scroll à deux</p>
         ${rs?.categories?.length ? `<ul class="cats">${rs.categories.map((k, i) => `
-          <li style="--w:${(k.count / catMax) * 100}%;--i:${i}"><span>${esc(k.emoji)} ${esc(k.label)}</span><b>${n(k.count)}</b></li>`).join('')}</ul>` : ''}
-        ${rs ? `<p class="aside">${n(rs.creators)} comptes différents.${rs.record ? ` Record : <strong>${n(rs.record.count)} reels</strong> le ${esc(day(rs.record.date))}.` : ''}</p>` : ''}`,
+          <li style="--w:${(k.count / catMax) * 100}%;--i:${i}"><span class="cat-emoji">${esc(emoji(k.emoji))}</span><b>${n(k.count)}</b></li>`).join('')}</ul>` : ''}
+        ${rs?.record ? `<p class="aside">Record : <strong>${n(rs.record.count)} reels</strong> le ${esc(day(rs.record.date))}.</p>` : ''}`,
     },
     {
       theme: 'rose', fx: 'emoji-rain', fxEmoji: emoji(topEmoji[0]),
@@ -110,30 +116,28 @@ export function buildSlides(d) {
     },
     {
       theme: 'cream',
-      html: `<p class="kicker">Our pet names</p>
+      html: `<p class="kicker">Nos petits surnoms</p>
         <ul class="words">
           ${Object.entries(d.nicknames).filter(([, k]) => k > 10).sort((a, b) => b[1] - a[1]).map(([w, k], i) => `<li style="--i:${i}"><strong>${esc(w)}</strong><span>${n(k)}</span></li>`).join('')}
         </ul>
-        <div class="corner">${raviole({ face: 'love' })}</div>
-        <p class="aside">Statut officiel : <strong>raviole</strong> 🥟</p>`,
+        <div class="corner corner-raviole">${raviole({ face: 'love' })}</div>`,
     },
     {
       theme: 'cocoa',
-      html: `<p class="kicker">How many « je t’aime » ?</p>
+      html: `<p class="kicker">How many « Je t’aime » ?</p>
         <p class="mega">${count(t.loveYous)}</p>
-        <p class="lead">en deux langues, <em>of course</em>.</p>
-        <p class="aside">${d.franglais} % de nos messages sont en franglais.${c.franglais ? ` ${esc(c.franglais)}` : ''}</p>`,
+        <p class="lead">en deux langues.</p>
+        <p class="aside">${d.franglais} % de nos messages sont en franglais, <em>of course</em> 🇬🇧☕</p>`,
     },
-    c.cheeky && (cheekyReels || t.cheeky || t.peach) && {
+    c.cheeky && (hotReels || t.cheeky || t.smirk) && {
       theme: 'peach', fx: 'emoji-rain', fxEmoji: '🍑',
-      html: `<p class="kicker">Rated 🍑</p>
-        <h2 class="display-sm">Le petit coin cheeky</h2>
+      html: `<h2 class="display-sm">Le petit coin cheeky</h2>
         <ul class="peach-list">
-          ${cheekyReels ? `<li><b>${count(cheekyReels)}</b> reels un peu coquins</li>` : ''}
+          ${hotReels ? `<li><b>${count(hotReels)}</b> reels un peu hot ❤️‍🔥</li>` : ''}
           ${t.cheeky ? `<li><b>${count(t.cheeky)}</b> fois « cheeky »</li>` : ''}
-          ${t.peach ? `<li><b>${count(t.peach)}</b> 🍑 envoyées (pour le fruit, évidemment 😇)</li>` : ''}
+          ${t.smirk ? `<li><b>${count(t.smirk)}</b> 😏 envoyés</li>` : ''}
         </ul>
-        <p class="aside">On ne dira rien à personne 🤫</p>`,
+        <p class="peach-footer" aria-hidden="true">😏 😈 🔥 🫦</p>`,
     },
     pet.name && {
       theme: 'sage',
@@ -144,15 +148,13 @@ export function buildSlides(d) {
         ${pet.aside ? `<p class="aside">${esc(pet.aside)}</p>` : ''}
         <div class="corner corner-dog">${dog({ eyes: 'star', mouth: 'grin', ears: 45 })}</div>`,
     },
-    c.duo && {
+    d.activities?.length && {
       theme: 'gold',
-      html: `<p class="kicker">Our little rituals</p>
-        <h2 class="display-sm">${esc(c.duo.title ?? 'Nos petits rituels')}</h2>
-        <div class="split">
-          <div><p class="mega-sm">💃 ${count(t.dance)}</p><p>fois la danse<br><small>${esc(c.duo.dance)}</small></p></div>
-          <div><p class="mega-sm">☕ ${count(t.tea)}</p><p>fois le thé<br><small>${esc(c.duo.tea)}</small></p></div>
-        </div>
-        ${c.duo.lead ? `<p class="lead">${esc(c.duo.lead)}</p>` : ''}`,
+      html: `<p class="kicker">What we love doing</p>
+        <h2 class="display-sm">Nos activités</h2>
+        <ul class="acts">${d.activities.map((a, i) => `
+          <li style="--w:${(a.count / actMax) * 100}%;--i:${i}"><span class="act-emoji">${esc(a.emoji)}</span><span class="act-label">${esc(a.label)}</span><b>${count(a.count)}</b></li>`).join('')}</ul>
+        <p class="aside">(en nombre de fois où on en parle)${c.activitiesLead ? ` · ${esc(c.activitiesLead)}` : ''}</p>`,
     },
     {
       theme: 'night', fx: 'stars',
@@ -164,15 +166,17 @@ export function buildSlides(d) {
     },
     d.featured && {
       theme: 'rose',
-      html: `<p class="kicker">So cute · ${esc(day(d.featured.date))}</p>
-        <h2 class="display-sm">Un échange trop mignon</h2>
+      html: `<p class="kicker">Cute · ${esc(day(d.featured.date))}</p>
+        <h2 class="display-sm">${esc(c.featuredTitle ?? 'Un échange trop mignon')}</h2>
         <div class="chat">${d.featured.lines.map((l, i) => bubble(d, l, i)).join('')}</div>`,
     },
     d.quote && {
       theme: 'cocoa',
-      html: `<p class="kicker">Quote of the year</p>
+      html: `<p class="kicker">Quotes of the year</p>
         <p class="quote">“${esc(d.quote.text)}”</p>
-        <p class="aside">— ${esc(nameOf(d, d.quote.who))}, ${esc(day(d.quote.date))}</p>`,
+        <p class="aside">— ${esc(nameOf(d, d.quote.who))}, ${esc(day(d.quote.date))}</p>
+        ${c.quotes?.length ? `<ul class="more-quotes">${c.quotes.map((q, i) => `
+          <li style="--i:${i}">“${esc(q.text)}”<small>— ${esc(nameOf(d, q.who))}, ${esc(day(q.date))}</small></li>`).join('')}</ul>` : ''}`,
     },
     us && {
       theme: 'sand',
@@ -191,9 +195,12 @@ export function buildSlides(d) {
     {
       theme: 'terracotta', duration: 0,
       html: `<p class="kicker">And 2027 ?</p>
-        ${daysToTrip != null ? `<p class="mega">${count(daysToTrip)}</p><p class="lead">${esc(c.trip ?? 'dodos avant le grand départ ✈️')}</p>` : ''}
+        ${tripDelta != null ? (tripDelta >= 0
+          ? `<p class="mega">${count(tripDelta)}</p><p class="lead">${esc(c.trip ?? 'dodos avant le grand départ ✈️')}</p>`
+          : `<p class="mega">${count(-tripDelta)}</p><p class="lead">${esc(c.tripPast ?? 'jours depuis le grand voyage ✈️')}</p>`) : ''}
         <p class="letter">${esc(d.letter)}</p>
         <p class="signature">${esc(d.names.him)} <span aria-hidden="true">♥</span></p>
+        ${c.outro ? `<p class="outro">${esc(c.outro)}</p>` : ''}
         <button type="button" class="replay" data-replay>Replay ↺</button>`,
     },
   ].filter(Boolean);

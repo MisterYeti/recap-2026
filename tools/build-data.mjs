@@ -100,7 +100,7 @@ const ranked = [...emojiCount].sort((a, b) => b[1] - a[1]);
 const topEmojis = ranked.slice(0, 5);
 // Les cœurs (contenu des messages uniquement : ni réactions, ni nom de contact).
 const HEART = /^(?:❤|💘|💕|💖|💗|💓|💞|💝|🤎|🧡|💛|💚|💙|💜|🖤|🤍|♥)(?:‍.*)?$/u;
-const heartList = ranked.filter(([e, k]) => HEART.test(e) && k >= 5);
+const heartList = ranked.filter(([e, k]) => HEART.test(e) && k >= 5 && !(CFG.heartsExclude ?? []).includes(e));
 const hearts = {
   total: heartList.reduce((sum, [, k]) => sum + k, 0),
   top: heartList.slice(0, 5),
@@ -178,6 +178,7 @@ const data = {
     dance: CFG.danceRegex ? count(rx(CFG.danceRegex)) : 0,
     songs: count(/open\.spotify\.com\/track/g),
     peach: count(/🍑/gu),
+    smirk: count(/😏/gu),
     cheeky: CFG.cheekyRegex ? count(rx(CFG.cheekyRegex)) : 0,
   },
   byMonth,
@@ -185,6 +186,7 @@ const data = {
   busiestDay: { date: busiestDay, count: busiestCount },
   topEmojis,
   hearts,
+  activities: (CFG.activities ?? []).map((a) => ({ emoji: a.emoji, label: a.label, count: count(rx(a.regex)) })).sort((a, b) => b.count - a.count),
   topReelAccounts: [...owners].sort((a, b) => b[1] - a[1]).slice(0, 5),
   reelStats: {
     creators: owners.size,

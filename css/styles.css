@@ -205,3 +205,34 @@ html, body { margin: 0; height: 100%; background: var(--cocoa); color: var(--cre
 .hearts-extra li { background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; }
 .hearts-extra li span { font-size: 20px; }
 .hearts-note { margin: 10px 0 0; font-size: 14px; font-style: italic; opacity: .85; }
+
+/* ---------- v3 ---------- */
+.polaroid figcaption { align-items: baseline; }
+.pc-title { min-width: 0; }
+.pc-note { margin: 4px 0 0; font: 12px/1.3 var(--font-ui); color: var(--cocoa); opacity: .78; }
+.collage { gap: 14px 10px; }
+.collage .polaroid { padding: 6px 6px 8px; }
+.collage .polaroid figcaption { font-size: 14px; }
+
+.cats .cat-emoji { font-size: 22px; }
+
+.acts { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 9px; }
+.acts li { position: relative; display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 14px; overflow: hidden; font-weight: 700; background: rgb(255 255 255 / .25); }
+.acts li::before { content: ""; position: absolute; inset: 0; width: var(--w); background: rgb(255 255 255 / .45); transform-origin: left; animation: grow-x .9s calc(.3s + var(--i) * .12s) cubic-bezier(.2, .8, .2, 1) both; }
+.acts li > * { position: relative; }
+.act-emoji { font-size: 22px; }
+.acts b { font: italic 700 22px var(--font-display); }
+
+.more-quotes { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 12px; }
+.more-quotes li { font: italic 18px/1.35 var(--font-display); background: rgb(255 255 255 / .08); border-left: 3px solid var(--rose); padding: 8px 12px; border-radius: 0 12px 12px 0; animation: rise .6s calc(.4s + var(--i) * .25s) both; }
+.more-quotes small { display: block; font: 600 12px var(--font-ui); opacity: .7; margin-top: 3px; }
+.theme-cocoa .quote { font-size: clamp(30px, 9vw, 42px); }
+
+.corner-raviole { right: auto !important; left: 46%; bottom: 70px; }
+
+.peach-footer { margin-top: 22px; font-size: 34px; letter-spacing: 6px; text-align: center; }
+.outro { margin: 10px 0 0; font: italic 20px var(--font-display); text-align: center; }
+
+.lock-form button { display: inline-flex; align-items: center; gap: 6px; }
+.btn-raviole { width: 30px; height: 30px; display: inline-block; }
+.btn-raviole svg { width: 100%; height: 100%; display: block; }

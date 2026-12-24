@@ -10,6 +10,7 @@ const story = document.getElementById('story');
 const form = document.getElementById('lockForm');
 const error = document.getElementById('lockError');
 
+document.getElementById('btnRaviole').innerHTML = ravioleSvg({ face: 'happy', mouth: 'open' }, '');
 document.getElementById('lockMascots').innerHTML =
   `<div class="sticker">${ravioleSvg({ face: 'happy', mouth: 'open', heart: true })}</div>` +
   `<div class="sticker">${dogSvg({ eyes: 'happy', mouth: 'grin', ears: 30, blush: true }, { skin: 'vera', label: '' })}</div>`;
